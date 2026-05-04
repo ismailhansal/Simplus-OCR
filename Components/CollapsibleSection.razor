@@ -1,9 +1,18 @@
 @* CollapsibleSection.razor — section collapsible réutilisable *@
 
-<div class="collapsible-section @(IsOpen ? "collapsible-open" : "")">
+<div class="collapsible-section @(IsOpen ? "collapsible-open" : "") @(HasData ? "" : "collapsible-no-data")">
     <button class="collapsible-toggle" @onclick="() => OnToggle.InvokeAsync()">
-        <span class="collapsible-title">@Title</span>
-        <span class="collapsible-chevron">@(IsOpen ? "▲" : "▼")</span>
+        <span class="collapsible-title">
+            @Title
+            @if (!HasData)
+            {
+                <span class="collapsible-empty-badge">Aucune donnée détectée</span>
+            }
+        </span>
+        <svg class="collapsible-chevron" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.5 5L7 9.5L11.5 5" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
     </button>
 
     @if (IsOpen)
@@ -17,6 +26,8 @@
 @code {
     [Parameter] public string Title { get; set; } = "";
     [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public bool HasData { get; set; } = true;
+    [Parameter] public bool IsDisabled { get; set; }
     [Parameter] public EventCallback OnToggle { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

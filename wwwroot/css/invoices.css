@@ -1285,3 +1285,35 @@ select.field-input {
     font-size: .85rem;
     font-weight: 500;
 }
+
+/* ── Collapsible disabled (aucune donnée OCR) ────────────────────── */
+.collapsible-disabled {
+    opacity: .45;
+    border-style: dashed;
+    pointer-events: none;
+}
+
+    .collapsible-disabled .collapsible-toggle {
+        cursor: not-allowed;
+        background: #f9fafb;
+    }
+
+    .collapsible-disabled .collapsible-title {
+        color: var(--text-muted);
+    }
+
+.collapsible-empty-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-left: .6rem;
+    padding: .1rem .5rem;
+    border-radius: 999px;
+    font-size: .62rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    background: #f3f4f6;
+    color: var(--text-subtle);
+    border: 1px solid var(--border);
+    vertical-align: middle;
+}

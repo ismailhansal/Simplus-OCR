@@ -254,47 +254,62 @@
                             <tbody>
                                 @foreach (var (line, idx) in _lineItems.Select((l, i) => (l, i)))
                                 {
+                                    var i = idx; // capture pour lambda
                                     <tr class="inv-line-row @(idx % 2 != 0 ? "inv-line-alt" : string.Empty)">
                                         <td>
-                                            <input type="text" class="line-input line-input--desc"
+                                            <input type="text"
+                                                   class="@($"line-input line-input--desc{(_activeField == $"line_{i}_desc" ? " field-active" : "")}")"
                                                    value="@line.Description"
                                                    placeholder="Description…"
-                                                   @oninput="e => line.Description = e.Value?.ToString()" />
+                                                   @oninput="e => line.Description = e.Value?.ToString()"
+                                                   @onfocus="@(() => ActivateLine(i, "desc"))" />
                                         </td>
                                         <td>
-                                            <input type="text" class="line-input line-input--num mono"
+                                            <input type="text"
+                                                   class="@($"line-input line-input--num mono{(_activeField == $"line_{i}_qty" ? " field-active" : "")}")"
                                                    value="@line.Quantity"
-                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.Quantity = v; }" />
+                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.Quantity = v; }"
+                                                   @onfocus="@(() => ActivateLine(i, "qty"))" />
                                         </td>
                                         <td>
-                                            <input type="text" class="line-input line-input--num mono"
+                                            <input type="text"
+                                                   class="@($"line-input line-input--num mono{(_activeField == $"line_{i}_pu" ? " field-active" : "")}")"
                                                    value="@line.UnitPrice"
                                                    placeholder="—"
-                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.UnitPrice = v; else line.UnitPrice = null; }" />
+                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.UnitPrice = v; else line.UnitPrice = null; }"
+                                                   @onfocus="@(() => ActivateLine(i, "pu"))" />
                                         </td>
                                         <td>
-                                            <input type="text" class="line-input line-input--num mono"
+                                            <input type="text"
+                                                   class="@($"line-input line-input--num mono{(_activeField == $"line_{i}_ht" ? " field-active" : "")}")"
                                                    value="@line.AmountHT"
                                                    placeholder="—"
-                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.AmountHT = v; else line.AmountHT = null; }" />
+                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.AmountHT = v; else line.AmountHT = null; }"
+                                                   @onfocus="@(() => ActivateLine(i, "ht"))" />
                                         </td>
                                         <td>
-                                            <input type="text" class="line-input line-input--num mono"
+                                            <input type="text"
+                                                   class="@($"line-input line-input--num mono{(_activeField == $"line_{i}_tvarate" ? " field-active" : "")}")"
                                                    value="@(line.TaxRate.HasValue ? $"{line.TaxRate * 100:0}%" : string.Empty)"
                                                    placeholder="—"
-                                                   @oninput="@(e => { var s = e.Value?.ToString()?.Replace("%", string.Empty); if (decimal.TryParse(s, out var v)) line.TaxRate = v / 100; else line.TaxRate = null; })" />
+                                                   @oninput="@(e => { var s = e.Value?.ToString()?.Replace("%", string.Empty); if (decimal.TryParse(s, out var v)) line.TaxRate = v / 100; else line.TaxRate = null; })"
+                                                   @onfocus="@(() => ActivateLine(i, "tvarate"))" />
                                         </td>
                                         <td>
-                                            <input type="text" class="line-input line-input--num mono"
+                                            <input type="text"
+                                                   class="@($"line-input line-input--num mono{(_activeField == $"line_{i}_tva" ? " field-active" : "")}")"
                                                    value="@line.TaxAmount"
                                                    placeholder="—"
-                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.TaxAmount = v; else line.TaxAmount = null; }" />
+                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.TaxAmount = v; else line.TaxAmount = null; }"
+                                                   @onfocus="@(() => ActivateLine(i, "tva"))" />
                                         </td>
                                         <td>
-                                            <input type="text" class="line-input line-input--num mono"
+                                            <input type="text"
+                                                   class="@($"line-input line-input--num mono{(_activeField == $"line_{i}_ttc" ? " field-active" : "")}")"
                                                    value="@line.AmountTTC"
                                                    placeholder="—"
-                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.AmountTTC = v; else line.AmountTTC = null; }" />
+                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.AmountTTC = v; else line.AmountTTC = null; }"
+                                                   @onfocus="@(() => ActivateLine(i, "ttc"))" />
                                         </td>
                                         <td>
                                             <button class="btn-del-line" title="Supprimer" @onclick="() => RemoveLine(idx)">✕</button>
@@ -320,6 +335,7 @@
                 <!-- Règlement -->
                 <CollapsibleSection Title="💳 Règlement"
                                     IsOpen="@_sectionReglement"
+                                    HasData="@(!string.IsNullOrWhiteSpace(_paymentMethod) || !string.IsNullOrWhiteSpace(_paymentRef) || _isPaid || !string.IsNullOrWhiteSpace(_paidAmount) || !string.IsNullOrWhiteSpace(_paymentTerms))"
                                     OnToggle="@(() => _sectionReglement = !_sectionReglement)">
                     <div class="inv-toggle-row">
                         <span class="field-label">Facture payée</span>
@@ -368,28 +384,54 @@
                 <!-- Retenues -->
                 <CollapsibleSection Title="✂️ Retenues"
                                     IsOpen="@_sectionRetenues"
+                                    HasData="@(!string.IsNullOrWhiteSpace(_retenueGarantieAmt) || !string.IsNullOrWhiteSpace(_retenueTvaAmt) || !string.IsNullOrWhiteSpace(_retenueTaxesAmt) || !string.IsNullOrWhiteSpace(_retenueTTCAmt) || !string.IsNullOrWhiteSpace(_retenueGarantieRate) || !string.IsNullOrWhiteSpace(_retenueTvaRate))"
                                     OnToggle="@(() => _sectionRetenues = !_sectionRetenues)">
                     <div class="inv-two-col">
-                        <FieldInput Label="Tx retenue garantie" Mono="true" @bind-Value="_retenueGarantieRate" />
-                        <FieldInput Label="Mt retenue garantie" Mono="true" @bind-Value="_retenueGarantieAmt" />
+                        <FieldInput Label="Tx retenue garantie" Color="@GetColor("retenueGarantieRate")"
+                                    IsActive="@(_activeField == "retenueGarantieRate")"
+                                    Mono="true" @bind-Value="_retenueGarantieRate"
+                                    OnActivate="@(() => Activate("retenueGarantieRate"))" />
+                        <FieldInput Label="Mt retenue garantie" Color="@GetColor("retenueGarantieAmt")"
+                                    IsActive="@(_activeField == "retenueGarantieAmt")"
+                                    Mono="true" @bind-Value="_retenueGarantieAmt"
+                                    OnActivate="@(() => Activate("retenueGarantieAmt"))" />
                     </div>
                     <div class="inv-two-col">
-                        <FieldInput Label="Tx retenue TVA" Mono="true" @bind-Value="_retenueTvaRate" />
-                        <FieldInput Label="Mt retenue TVA" Mono="true" @bind-Value="_retenueTvaAmt" />
+                        <FieldInput Label="Tx retenue TVA" Color="@GetColor("retenueTvaRate")"
+                                    IsActive="@(_activeField == "retenueTvaRate")"
+                                    Mono="true" @bind-Value="_retenueTvaRate"
+                                    OnActivate="@(() => Activate("retenueTvaRate"))" />
+                        <FieldInput Label="Mt retenue TVA" Color="@GetColor("retenueTvaAmt")"
+                                    IsActive="@(_activeField == "retenueTvaAmt")"
+                                    Mono="true" @bind-Value="_retenueTvaAmt"
+                                    OnActivate="@(() => Activate("retenueTvaAmt"))" />
                     </div>
                     <div class="inv-two-col">
-                        <FieldInput Label="Tx retenue Taxes" Mono="true" @bind-Value="_retenueTaxesRate" />
-                        <FieldInput Label="Mt retenue Taxes" Mono="true" @bind-Value="_retenueTaxesAmt" />
+                        <FieldInput Label="Tx retenue Taxes" Color="@GetColor("retenueTaxesRate")"
+                                    IsActive="@(_activeField == "retenueTaxesRate")"
+                                    Mono="true" @bind-Value="_retenueTaxesRate"
+                                    OnActivate="@(() => Activate("retenueTaxesRate"))" />
+                        <FieldInput Label="Mt retenue Taxes" Color="@GetColor("retenueTaxesAmt")"
+                                    IsActive="@(_activeField == "retenueTaxesAmt")"
+                                    Mono="true" @bind-Value="_retenueTaxesAmt"
+                                    OnActivate="@(() => Activate("retenueTaxesAmt"))" />
                     </div>
                     <div class="inv-two-col">
-                        <FieldInput Label="Tx retenue TTC" Mono="true" @bind-Value="_retenueTTCRate" />
-                        <FieldInput Label="Mt retenue TTC" Mono="true" @bind-Value="_retenueTTCAmt" />
+                        <FieldInput Label="Tx retenue TTC" Color="@GetColor("retenueTTCRate")"
+                                    IsActive="@(_activeField == "retenueTTCRate")"
+                                    Mono="true" @bind-Value="_retenueTTCRate"
+                                    OnActivate="@(() => Activate("retenueTTCRate"))" />
+                        <FieldInput Label="Mt retenue TTC" Color="@GetColor("retenueTTCAmt")"
+                                    IsActive="@(_activeField == "retenueTTCAmt")"
+                                    Mono="true" @bind-Value="_retenueTTCAmt"
+                                    OnActivate="@(() => Activate("retenueTTCAmt"))" />
                     </div>
                 </CollapsibleSection>
 
                 <!-- Échéancier -->
                 <CollapsibleSection Title="📅 Échéancier"
                                     IsOpen="@_sectionEcheancier"
+                                    HasData="@(_hasSchedule || !string.IsNullOrWhiteSpace(_scheduleAmount) || !string.IsNullOrWhiteSpace(_paymentDelay) || !string.IsNullOrWhiteSpace(_depositAmount) || !string.IsNullOrWhiteSpace(_interestRate))"
                                     OnToggle="@(() => _sectionEcheancier = !_sectionEcheancier)">
                     <div class="inv-toggle-row">
                         <span class="field-label">Échéancier actif</span>
@@ -399,19 +441,35 @@
                         </label>
                     </div>
                     <div class="inv-two-col">
-                        <FieldInput Label="Délai règlement" Mono="true" @bind-Value="_paymentDelay" />
-                        <FieldInput Label="Mt échéance" Mono="true" @bind-Value="_scheduleAmount" />
+                        <FieldInput Label="Délai règlement" Color="@GetColor("paymentDelay")"
+                                    IsActive="@(_activeField == "paymentDelay")"
+                                    Mono="true" @bind-Value="_paymentDelay"
+                                    OnActivate="@(() => Activate("paymentDelay"))" />
+                        <FieldInput Label="Mt échéance" Color="@GetColor("scheduleAmount")"
+                                    IsActive="@(_activeField == "scheduleAmount")"
+                                    Mono="true" @bind-Value="_scheduleAmount"
+                                    OnActivate="@(() => Activate("scheduleAmount"))" />
                     </div>
                     <div class="inv-two-col">
-                        <FieldInput Label="Acompte" Mono="true" @bind-Value="_depositAmount" />
-                        <FieldInput Label="Date acompte" Mono="true" @bind-Value="_depositDate" />
+                        <FieldInput Label="Acompte" Color="@GetColor("depositAmount")"
+                                    IsActive="@(_activeField == "depositAmount")"
+                                    Mono="true" @bind-Value="_depositAmount"
+                                    OnActivate="@(() => Activate("depositAmount"))" />
+                        <FieldInput Label="Date acompte" Color="@GetColor("depositDate")"
+                                    IsActive="@(_activeField == "depositDate")"
+                                    Mono="true" @bind-Value="_depositDate"
+                                    OnActivate="@(() => Activate("depositDate"))" />
                     </div>
-                    <FieldInput Label="Taux intérêt" Mono="true" @bind-Value="_interestRate" />
+                    <FieldInput Label="Taux intérêt" Color="@GetColor("interestRate")"
+                                IsActive="@(_activeField == "interestRate")"
+                                Mono="true" @bind-Value="_interestRate"
+                                OnActivate="@(() => Activate("interestRate"))" />
                 </CollapsibleSection>
 
                 <!-- Statut -->
                 <CollapsibleSection Title="🏷️ Statut & Catégorie"
                                     IsOpen="@_sectionStatut"
+                                    HasData="@(!string.IsNullOrWhiteSpace(_invoiceStatus) || !string.IsNullOrWhiteSpace(_statusReason) || !string.IsNullOrWhiteSpace(_invoiceCategory))"
                                     OnToggle="@(() => _sectionStatut = !_sectionStatut)">
                     <div class="inv-two-col">
                         <FieldInput Label="Statut facture" Color="@GetColor("invoiceStatus")"
@@ -432,6 +490,7 @@
                 <!-- Notes -->
                 <CollapsibleSection Title="📝 Notes"
                                     IsOpen="@_sectionNotes"
+                                    HasData="@(!string.IsNullOrWhiteSpace(_notes) || !string.IsNullOrWhiteSpace(_notesPrint) || !string.IsNullOrWhiteSpace(_notesPrivee))"
                                     OnToggle="@(() => _sectionNotes = !_sectionNotes)">
                     <FieldInput Label="Notes" Color="@GetColor("notes")"
                                 IsActive="@(_activeField == "notes")"
@@ -445,13 +504,18 @@
                                 OnActivate="@(() => Activate("notesPrint"))" />
                     <div class="field-item">
                         <label class="field-label">Notes internes (privées)</label>
-                        <textarea class="field-input" rows="2" @bind="_notesPrivee"></textarea>
+                        <textarea class="@($"field-input{(_activeField == "notesPrivee" ? " field-active" : "")}")"
+                                  rows="2"
+                                  value="@_notesPrivee"
+                                  @oninput="e => _notesPrivee = e.Value?.ToString() ?? string.Empty"
+                                  @onfocus="@(() => Activate("notesPrivee"))"></textarea>
                     </div>
                 </CollapsibleSection>
 
                 <!-- Catégorisation comptable -->
                 <CollapsibleSection Title="📊 Catégorisation comptable"
                                     IsOpen="@_sectionCompta"
+                                    HasData="true"
                                     OnToggle="@(() => _sectionCompta = !_sectionCompta)">
                     <div class="field-item">
                         <label class="field-label">Type</label>
@@ -464,11 +528,19 @@
                     <div class="inv-two-col">
                         <div class="field-item">
                             <label class="field-label">Compte Débit</label>
-                            <input type="text" class="field-input mono" @bind="_compteDebit" />
+                            <input type="text"
+                                   class="@($"field-input mono{(_activeField == "compteDebit" ? " field-active" : "")}")"
+                                   value="@_compteDebit"
+                                   @oninput="e => _compteDebit = e.Value?.ToString() ?? string.Empty"
+                                   @onfocus="@(() => Activate("compteDebit"))" />
                         </div>
                         <div class="field-item">
                             <label class="field-label">Compte Crédit</label>
-                            <input type="text" class="field-input mono" @bind="_compteCredit" />
+                            <input type="text"
+                                   class="@($"field-input mono{(_activeField == "compteCredit" ? " field-active" : "")}")"
+                                   value="@_compteCredit"
+                                   @oninput="e => _compteCredit = e.Value?.ToString() ?? string.Empty"
+                                   @onfocus="@(() => Activate("compteCredit"))" />
                         </div>
                     </div>
                 </CollapsibleSection>
@@ -645,7 +717,7 @@
             || !string.IsNullOrWhiteSpace(_retenueTaxesAmt))
             _sectionRetenues = true;
 
-        if (_hasSchedule || !string.IsNullOrWhiteSpace(_scheduleAmount))
+        if (_hasSchedule || !string.IsNullOrWhiteSpace(_scheduleAmount) || !string.IsNullOrWhiteSpace(_paymentDelay))
             _sectionEcheancier = true;
 
         if (!string.IsNullOrWhiteSpace(_invoiceStatus) || !string.IsNullOrWhiteSpace(_invoiceCategory))
@@ -653,6 +725,9 @@
 
         if (!string.IsNullOrWhiteSpace(_notes) || !string.IsNullOrWhiteSpace(_notesPrint))
             _sectionNotes = true;
+
+        // Catégorisation comptable : toujours ouverte car valeurs par défaut
+        _sectionCompta = true;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -686,15 +761,29 @@
         if (_activeField == null) return;
         var word = await JS.InvokeAsync<string?>("invoiceCanvas.getWordAt", e.OffsetX, e.OffsetY);
         if (word == null) return;
-        SetFieldValue(_activeField, word);
-        Flash(_activeField);
+        var field = _activeField;
+        _activeField = null;
+        StateHasChanged();
+        await Task.Delay(1);
+        SetFieldValue(field, word);
+        Flash(field);
+        _activeField = field;
+        StateHasChanged();
     }
 
     async Task OnCanvasDblClick(MouseEventArgs e)
     {
         if (_activeField == null) return;
         var line = await JS.InvokeAsync<string?>("invoiceCanvas.getLineAt", e.OffsetX, e.OffsetY);
-        if (line != null) { SetFieldValue(_activeField, line); Flash(_activeField); }
+        if (line == null) return;
+        var field = _activeField;
+        _activeField = null;
+        StateHasChanged();
+        await Task.Delay(1);
+        SetFieldValue(field, line);
+        Flash(field);
+        _activeField = field;
+        StateHasChanged();
     }
 
     // ── Lignes ──
@@ -703,6 +792,18 @@
 
     // ── Activation champ ──
     void Activate(string field) { _activeField = field; StateHasChanged(); }
+
+    // Champ actif pour les lignes : "line_{idx}_{col}"
+    int _activeLineIdx = -1;
+    string _activeLineCol = "";
+
+    void ActivateLine(int idx, string col)
+    {
+        _activeLineIdx = idx;
+        _activeLineCol = col;
+        _activeField = $"line_{idx}_{col}";
+        StateHasChanged();
+    }
 
     void Flash(string field)
     {
@@ -740,11 +841,27 @@
         "paymentTerms" => _paymentTerms,
         "discountRate" => _discountRate,
         "discountAmt" => _discountAmt,
+        "retenueGarantieRate" => _retenueGarantieRate,
+        "retenueGarantieAmt" => _retenueGarantieAmt,
+        "retenueTvaRate" => _retenueTvaRate,
+        "retenueTvaAmt" => _retenueTvaAmt,
+        "retenueTaxesRate" => _retenueTaxesRate,
+        "retenueTaxesAmt" => _retenueTaxesAmt,
+        "retenueTTCRate" => _retenueTTCRate,
+        "retenueTTCAmt" => _retenueTTCAmt,
+        "paymentDelay" => _paymentDelay,
+        "scheduleAmount" => _scheduleAmount,
+        "depositAmount" => _depositAmount,
+        "depositDate" => _depositDate,
+        "interestRate" => _interestRate,
         "invoiceStatus" => _invoiceStatus,
         "statusReason" => _statusReason,
         "invoiceCategory" => _invoiceCategory,
         "notes" => _notes,
         "notesPrint" => _notesPrint,
+        "notesPrivee" => _notesPrivee,
+        "compteDebit" => _compteDebit,
+        "compteCredit" => _compteCredit,
         _ => ""
     };
 
@@ -776,11 +893,48 @@
             case "paymentTerms": _paymentTerms = v; break;
             case "discountRate": _discountRate = v; break;
             case "discountAmt": _discountAmt = v; break;
+            case "retenueGarantieRate": _retenueGarantieRate = v; break;
+            case "retenueGarantieAmt": _retenueGarantieAmt = v; break;
+            case "retenueTvaRate": _retenueTvaRate = v; break;
+            case "retenueTvaAmt": _retenueTvaAmt = v; break;
+            case "retenueTaxesRate": _retenueTaxesRate = v; break;
+            case "retenueTaxesAmt": _retenueTaxesAmt = v; break;
+            case "retenueTTCRate": _retenueTTCRate = v; break;
+            case "retenueTTCAmt": _retenueTTCAmt = v; break;
+            case "paymentDelay": _paymentDelay = v; break;
+            case "scheduleAmount": _scheduleAmount = v; break;
+            case "depositAmount": _depositAmount = v; break;
+            case "depositDate": _depositDate = v; break;
+            case "interestRate": _interestRate = v; break;
             case "invoiceStatus": _invoiceStatus = v; break;
             case "statusReason": _statusReason = v; break;
             case "invoiceCategory": _invoiceCategory = v; break;
             case "notes": _notes = v; break;
             case "notesPrint": _notesPrint = v; break;
+            case "notesPrivee": _notesPrivee = v; break;
+            case "compteDebit": _compteDebit = v; break;
+            case "compteCredit": _compteCredit = v; break;
+            default:
+                // Lignes : "line_{idx}_{col}"
+                if (f.StartsWith("line_"))
+                {
+                    var parts = f.Split('_');
+                    if (parts.Length == 3 && int.TryParse(parts[1], out var li) && li < _lineItems.Count)
+                    {
+                        var col = parts[2];
+                        switch (col)
+                        {
+                            case "desc": _lineItems[li].Description = v; break;
+                            case "qty": if (decimal.TryParse(v, out var q)) _lineItems[li].Quantity = q; break;
+                            case "pu": if (decimal.TryParse(v, out var pu)) _lineItems[li].UnitPrice = pu; else _lineItems[li].UnitPrice = null; break;
+                            case "ht": if (decimal.TryParse(v, out var ht)) _lineItems[li].AmountHT = ht; else _lineItems[li].AmountHT = null; break;
+                            case "tvarate": var s = v.Replace("%", ""); if (decimal.TryParse(s, out var tr)) _lineItems[li].TaxRate = tr / 100; else _lineItems[li].TaxRate = null; break;
+                            case "tva": if (decimal.TryParse(v, out var tv)) _lineItems[li].TaxAmount = tv; else _lineItems[li].TaxAmount = null; break;
+                            case "ttc": if (decimal.TryParse(v, out var ttc)) _lineItems[li].AmountTTC = ttc; else _lineItems[li].AmountTTC = null; break;
+                        }
+                    }
+                }
+                break;
         }
         StateHasChanged();
     }
@@ -814,13 +968,46 @@
         "paymentTerms" => "Modalités",
         "discountRate" => "Taux escompte",
         "discountAmt" => "Montant escompte",
+        "retenueGarantieRate" => "Tx retenue garantie",
+        "retenueGarantieAmt" => "Mt retenue garantie",
+        "retenueTvaRate" => "Tx retenue TVA",
+        "retenueTvaAmt" => "Mt retenue TVA",
+        "retenueTaxesRate" => "Tx retenue Taxes",
+        "retenueTaxesAmt" => "Mt retenue Taxes",
+        "retenueTTCRate" => "Tx retenue TTC",
+        "retenueTTCAmt" => "Mt retenue TTC",
+        "paymentDelay" => "Délai règlement",
+        "scheduleAmount" => "Mt échéance",
+        "depositAmount" => "Acompte",
+        "depositDate" => "Date acompte",
+        "interestRate" => "Taux intérêt",
         "invoiceStatus" => "Statut",
         "statusReason" => "Motif statut",
         "invoiceCategory" => "Catégorie",
         "notes" => "Notes",
         "notesPrint" => "Notes à imprimer",
-        _ => f ?? ""
+        "notesPrivee" => "Notes internes",
+        "compteDebit" => "Compte Débit",
+        "compteCredit" => "Compte Crédit",
+        _ => f?.StartsWith("line_") == true ? GetLineLabel(f) : (f ?? "")
     };
+
+    static string GetLineLabel(string f)
+    {
+        var parts = f.Split('_');
+        if (parts.Length < 3) return f;
+        return parts[2] switch
+        {
+            "desc" => $"Ligne {int.Parse(parts[1]) + 1} · Description",
+            "qty" => $"Ligne {int.Parse(parts[1]) + 1} · Qté",
+            "pu" => $"Ligne {int.Parse(parts[1]) + 1} · P.U. HT",
+            "ht" => $"Ligne {int.Parse(parts[1]) + 1} · HT",
+            "tvarate" => $"Ligne {int.Parse(parts[1]) + 1} · TVA %",
+            "tva" => $"Ligne {int.Parse(parts[1]) + 1} · TVA",
+            "ttc" => $"Ligne {int.Parse(parts[1]) + 1} · TTC",
+            _ => f
+        };
+    }
 
     static string GetColor(string? f) => f switch
     {
@@ -848,11 +1035,27 @@
         "paymentTerms" => "#34d399",
         "discountRate" => "#fde68a",
         "discountAmt" => "#fcd34d",
+        "retenueGarantieRate" => "#fb7185",
+        "retenueGarantieAmt" => "#f43f5e",
+        "retenueTvaRate" => "#e11d48",
+        "retenueTvaAmt" => "#fb923c",
+        "retenueTaxesRate" => "#f97316",
+        "retenueTaxesAmt" => "#ea580c",
+        "retenueTTCRate" => "#fbbf24",
+        "retenueTTCAmt" => "#f59e0b",
+        "paymentDelay" => "#38bdf8",
+        "scheduleAmount" => "#0ea5e9",
+        "depositAmount" => "#06b6d4",
+        "depositDate" => "#22d3ee",
+        "interestRate" => "#67e8f9",
         "invoiceStatus" => "#c084fc",
         "statusReason" => "#a855f7",
         "invoiceCategory" => "#818cf8",
         "notes" => "#d1d5db",
         "notesPrint" => "#9ca3af",
-        _ => "#94a3b8"
+        "notesPrivee" => "#6b7280",
+        "compteDebit" => "#60a5fa",
+        "compteCredit" => "#34d399",
+        _ => f?.StartsWith("line_") == true ? "#f59e0b" : "#94a3b8"
     };
 }

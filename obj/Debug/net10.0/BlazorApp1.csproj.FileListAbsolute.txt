@@ -92,5 +92,5 @@ C:\Users\ismail\source\repos\BlazorApp1\obj\Debug\net10.0\refint\BlazorApp1.dll
 C:\Users\ismail\source\repos\BlazorApp1\obj\Debug\net10.0\BlazorApp1.pdb
 C:\Users\ismail\source\repos\BlazorApp1\obj\Debug\net10.0\BlazorApp1.genruntimeconfig.cache
 C:\Users\ismail\source\repos\BlazorApp1\obj\Debug\net10.0\ref\BlazorApp1.dll
-C:\Users\ismail\source\repos\BlazorApp1\obj\Debug\net10.0\compressed\3hw2k1ld5n-{0}-p2dsie6ti5-p2dsie6ti5.gz
 C:\Users\ismail\source\repos\BlazorApp1\obj\Debug\net10.0\BlazorApp1.sourcelink.json
+C:\Users\ismail\source\repos\BlazorApp1\obj\Debug\net10.0\compressed\3hw2k1ld5n-{0}-qvd0oqhomt-qvd0oqhomt.gz

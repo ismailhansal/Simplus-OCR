@@ -3,12 +3,60 @@
   "WorkspaceRootPath": "C:\\Users\\ismail\\source\\repos\\BlazorApp1\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|c:\\users\\ismail\\source\\repos\\blazorapp1\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+      "AbsoluteMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|c:\\users\\ismail\\source\\repos\\blazorapp1\\components\\invoiceviewer.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|solutionrelative:components\\invoiceviewer.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\InvoiceViewer (16).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\InvoiceViewer (15).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\InvoiceViewer (14).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\InvoiceViewer (13).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\InvoiceViewer (12).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\InvoiceViewer (11).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|c:\\users\\ismail\\source\\repos\\blazorapp1\\components\\collapsiblesection.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|solutionrelative:components\\collapsiblesection.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\CollapsibleSection (8).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\InvoiceViewer (9).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\CollapsibleSection (6).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|c:\\users\\ismail\\source\\repos\\blazorapp1\\wwwroot\\css\\invoices.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|solutionrelative:wwwroot\\css\\invoices.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\invoices (2).css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\CollapsibleSection (5).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ismail\\Downloads\\InvoiceViewer (8).razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|c:\\users\\ismail\\source\\repos\\blazorapp1\\.gitigjnore||{8B382828-6202-11D1-8870-0000F87579D2}",
       "RelativeMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|solutionrelative:.gitigjnore||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|c:\\users\\ismail\\source\\repos\\blazorapp1\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{890754CF-AB4C-4D90-906F-3BA22C9C7916}|BlazorApp1.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     }
   ],
   "DocumentGroupContainers": [
@@ -18,7 +66,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 3,
+          "SelectedChildIndex": 17,
           "Children": [
             {
               "$type": "Bookmark",
@@ -34,7 +82,202 @@
             },
             {
               "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "InvoiceViewer (16).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (16).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\InvoiceViewer (16).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (16).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\InvoiceViewer (16).razor",
+              "ViewState": "AgIAAAwEAAAAAAAAAAAowCUEAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:40:45.238Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "InvoiceViewer (15).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (15).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\InvoiceViewer (15).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (15).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\InvoiceViewer (15).razor",
+              "ViewState": "AgIAAAIEAAAAAAAAAAAswBkEAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:38:03.951Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "InvoiceViewer (14).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (14).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\InvoiceViewer (14).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (14).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\InvoiceViewer (14).razor",
+              "ViewState": "AgIAAMgDAAAAAAAAAAAgwOADAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:34:55.44Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "InvoiceViewer (13).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (13).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\InvoiceViewer (13).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (13).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\InvoiceViewer (13).razor",
+              "ViewState": "AgIAAMcDAAAAAAAAAAAowOADAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:34:16.384Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "InvoiceViewer (12).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (12).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\InvoiceViewer (12).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (12).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\InvoiceViewer (12).razor",
+              "ViewState": "AgIAAKcDAAAAAAAAAAAowMADAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:28:53.674Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "InvoiceViewer (11).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (11).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\InvoiceViewer (11).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (11).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\InvoiceViewer (11).razor",
+              "ViewState": "AgIAAKQDAAAAAAAAAAAowL0DAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:26:27.75Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "CollapsibleSection (8).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\CollapsibleSection (8).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\CollapsibleSection (8).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\CollapsibleSection (8).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\CollapsibleSection (8).razor",
+              "ViewState": "AgIAAAgAAAAAAAAAAAAowCEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:26:19.244Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "InvoiceViewer (9).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (9).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\InvoiceViewer (9).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (9).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\InvoiceViewer (9).razor",
+              "ViewState": "AgIAAJ0DAAAAAAAAAAAcwLcDAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:21:05.758Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "CollapsibleSection (6).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\CollapsibleSection (6).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\CollapsibleSection (6).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\CollapsibleSection (6).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\CollapsibleSection (6).razor",
+              "ViewState": "AgIAAA4AAAAAAAAAAAAcwCgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:20:56.246Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "invoices.css",
+              "DocumentMoniker": "C:\\Users\\ismail\\source\\repos\\BlazorApp1\\wwwroot\\css\\invoices.css",
+              "RelativeDocumentMoniker": "wwwroot\\css\\invoices.css",
+              "ToolTip": "C:\\Users\\ismail\\source\\repos\\BlazorApp1\\wwwroot\\css\\invoices.css",
+              "RelativeToolTip": "wwwroot\\css\\invoices.css",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACcFAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-05-04T18:17:46.962Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "invoices (2).css",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\invoices (2).css",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\invoices (2).css",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\invoices (2).css",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\invoices (2).css",
+              "ViewState": "AgIAAOsDAAAAAAAAAAAswAYEAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-05-04T18:17:41.179Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "CollapsibleSection.razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\source\\repos\\BlazorApp1\\Components\\CollapsibleSection.razor",
+              "RelativeDocumentMoniker": "Components\\CollapsibleSection.razor",
+              "ToolTip": "C:\\Users\\ismail\\source\\repos\\BlazorApp1\\Components\\CollapsibleSection.razor",
+              "RelativeToolTip": "Components\\CollapsibleSection.razor",
+              "ViewState": "AgIAAAgAAAAAAAAAAAAowCEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:17:28.509Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "CollapsibleSection (5).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\CollapsibleSection (5).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\CollapsibleSection (5).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\CollapsibleSection (5).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\CollapsibleSection (5).razor",
+              "ViewState": "AgIAABAAAAAAAAAAAAAAwCkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:17:20.968Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "InvoiceViewer (8).razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (8).razor",
+              "RelativeDocumentMoniker": "..\\..\\..\\Downloads\\InvoiceViewer (8).razor",
+              "ToolTip": "C:\\Users\\ismail\\Downloads\\InvoiceViewer (8).razor",
+              "RelativeToolTip": "..\\..\\..\\Downloads\\InvoiceViewer (8).razor",
+              "ViewState": "AgIAAKQDAAAAAAAAAAAAwL0DAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:16:55.483Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "InvoiceViewer.razor",
+              "DocumentMoniker": "C:\\Users\\ismail\\source\\repos\\BlazorApp1\\Components\\InvoiceViewer.razor",
+              "RelativeDocumentMoniker": "Components\\InvoiceViewer.razor",
+              "ToolTip": "C:\\Users\\ismail\\source\\repos\\BlazorApp1\\Components\\InvoiceViewer.razor*",
+              "RelativeToolTip": "Components\\InvoiceViewer.razor*",
+              "ViewState": "AgIAAAsEAAAAAAAAAAAgwCUEAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T18:11:23.188Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
               "Title": "appsettings.json",
               "DocumentMoniker": "C:\\Users\\ismail\\source\\repos\\BlazorApp1\\appsettings.json",
               "RelativeDocumentMoniker": "appsettings.json",
@@ -42,12 +285,11 @@
               "RelativeToolTip": "appsettings.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAEAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-05-04T15:23:59.456Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-05-04T15:23:59.456Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 15,
               "Title": ".gitigjnore",
               "DocumentMoniker": "C:\\Users\\ismail\\source\\repos\\BlazorApp1\\.gitigjnore",
               "RelativeDocumentMoniker": ".gitigjnore",

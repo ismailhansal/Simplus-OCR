@@ -1,0 +1,81 @@
+@implements IDisposable
+
+<div class="pipeline-wrap">
+    <h2 class="pipeline-title">Extraction en cours…</h2>
+    <p class="pipeline-subtitle">@(_done ? "Finalisation…" : (FileNames.Count > 0 ? FileNames[0] : ""))</p>
+
+    <div class="pipeline-steps">
+        @for (int i = 0; i < _steps.Length; i++)
+        {
+            var idx   = i;
+            var state = idx < _currentStep ? "done" : idx == _currentStep ? "active" : "pending";
+            <div class="pipeline-step @state">
+                <div class="step-dot">
+                    @if (state == "done")        { <span>✓</span> }
+                    else if (state == "active")  { <span class="spin">⟳</span> }
+                    else                         { <span>·</span> }
+                </div>
+                <div class="step-info">
+                    <span class="step-label">@_steps[idx].Label</span>
+                    <span class="step-desc">@_steps[idx].Desc</span>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="pipeline-progress">
+        <div class="progress-bar" style="width: @(_progress)%"></div>
+    </div>
+    <p class="pipeline-pct">@_progress%</p>
+</div>
+
+@code {
+    [Parameter] public List<string> FileNames  { get; set; } = new();
+    [Parameter] public EventCallback OnComplete { get; set; }
+
+    record Step(string Label, string Desc);
+
+    readonly Step[] _steps =
+    {
+        new("Lecture du PDF",  "Extraction du texte et des coordonnées"),
+        new("Analyse IA",      "Identification des champs via LLM"),
+        new("Vérification",    "Contrôle de cohérence des données"),
+        new("Mise en forme",   "Formatage et normalisation"),
+    };
+
+    int  _currentStep = 0;
+    int  _progress    = 0;
+    bool _done        = false;
+    System.Timers.Timer? _timer;
+
+    protected override void OnInitialized()
+    {
+        _timer = new System.Timers.Timer(800) { AutoReset = true };
+        _timer.Elapsed += async (_, _) =>
+        {
+            if (_done) return;
+
+            _currentStep++;
+            _progress = Math.Min((int)((_currentStep / (float)_steps.Length) * 100), 100);
+
+            if (_currentStep >= _steps.Length)
+            {
+                _done = true;
+                _timer?.Stop();
+                await InvokeAsync(StateHasChanged);
+                await Task.Delay(400);
+                await InvokeAsync(() => OnComplete.InvokeAsync());
+                return;
+            }
+
+            await InvokeAsync(StateHasChanged);
+        };
+        _timer.Start();
+    }
+
+    public void Dispose()
+    {
+        _timer?.Stop();
+        _timer?.Dispose();
+    }
+}

@@ -1,0 +1,858 @@
+@using BlazorApp1.Services
+@inject IJSRuntime JS
+
+<div class="viewer-page">
+
+    <!-- Header -->
+    <div class="viewer-header">
+        <button class="btn-back" @onclick="OnBack">← Retour</button>
+        <div class="viewer-title">
+            <h2>
+                @if (Invoice.IsCredit)
+                {
+                    <span class="badge-avoir">AVOIR</span>
+                }
+                @Invoice.Ref — @Invoice.Supplier
+            </h2>
+            <p class="viewer-subtitle">@SubtitleText</p>
+        </div>
+        <ConfidenceBadge Level="@Invoice.Confidence" />
+    </div>
+
+    <!-- Split layout -->
+    <div class="viewer-split">
+
+        <!-- Gauche : PDF canvas -->
+        <div class="glass-card viewer-left">
+            <div class="panel-header">
+                <span>📄 Document original @(HasCanvas ? "(canvas interactif)" : "")</span>
+                @if (_activeField != null)
+                {
+                    <span class="field-pill" style="background:@(ActiveColor)22; color:@ActiveColor">
+                        ✦ @ActiveLabel
+                    </span>
+                }
+            </div>
+            <div class="canvas-wrap">
+                @if (HasCanvas)
+                {
+                    <canvas id="pdf-canvas" class="pdf-canvas"
+                            style="cursor: @CanvasCursor; max-width:100%;"
+                            @onmousemove="OnCanvasMouseMove"
+                            @onmouseleave="OnCanvasMouseLeave"
+                            @onclick="OnCanvasClick"
+                            @ondblclick="OnCanvasDblClick" />
+                }
+                else
+                {
+                    <div class="no-canvas-msg">Aperçu non disponible.</div>
+                }
+            </div>
+        </div>
+
+        <!-- Droite : formulaire structuré -->
+        <div class="glass-card viewer-right">
+            <div class="panel-header">
+                <span>Champs extraits par IA</span>
+                @if (_flashField != null)
+                {
+                    <span class="flash-inline" style="color:@FlashColor">✓ @FlashLabel mis à jour</span>
+                }
+            </div>
+
+            <div class="fields-scroll">
+
+                <!-- ══════════════════════════════════════════
+                     SECTION 1 : HEADER FACTURE
+                     ══════════════════════════════════════════ -->
+                <div class="inv-section">
+                    <div class="inv-section-grid">
+
+                        <!-- Colonne gauche : Référence & Dates -->
+                        <div class="inv-col">
+                            <p class="inv-section-label">Référence & Dates</p>
+                            <FieldInput Label="N° Facture" Color="@GetColor("ref")"
+                                        IsActive="@(_activeField == "ref")"
+                                        Mono="true"
+                                        @bind-Value="_ref"
+                                        OnActivate="@(() => Activate("ref"))" />
+                            <FieldInput Label="Date facture" Color="@GetColor("date")"
+                                        IsActive="@(_activeField == "date")"
+                                        Mono="true"
+                                        @bind-Value="_date"
+                                        OnActivate="@(() => Activate("date"))" />
+                            <FieldInput Label="Date échéance" Color="@GetColor("dueDate")"
+                                        IsActive="@(_activeField == "dueDate")"
+                                        Mono="true"
+                                        @bind-Value="_dueDate"
+                                        OnActivate="@(() => Activate("dueDate"))" />
+                            <FieldInput Label="Date réception" Color="@GetColor("receptionDate")"
+                                        IsActive="@(_activeField == "receptionDate")"
+                                        Mono="true"
+                                        @bind-Value="_receptionDate"
+                                        OnActivate="@(() => Activate("receptionDate"))" />
+                        </div>
+
+                        <!-- Colonne droite : Parties -->
+                        <div class="inv-col">
+                            <p class="inv-section-label">Parties</p>
+                            <FieldInput Label="Fournisseur" Color="@GetColor("supplier")"
+                                        IsActive="@(_activeField == "supplier")"
+                                        @bind-Value="_supplier"
+                                        OnActivate="@(() => Activate("supplier"))" />
+                            <FieldInput Label="IF Fournisseur" Color="@GetColor("supplierTaxId")"
+                                        IsActive="@(_activeField == "supplierTaxId")"
+                                        Mono="true"
+                                        @bind-Value="_supplierTaxId"
+                                        OnActivate="@(() => Activate("supplierTaxId"))" />
+                            <FieldInput Label="Réf. Fournisseur" Color="@GetColor("supplierRef")"
+                                        IsActive="@(_activeField == "supplierRef")"
+                                        Mono="true"
+                                        @bind-Value="_supplierRef"
+                                        OnActivate="@(() => Activate("supplierRef"))" />
+                            <FieldInput Label="Client" Color="@GetColor("client")"
+                                        IsActive="@(_activeField == "client")"
+                                        @bind-Value="_client"
+                                        OnActivate="@(() => Activate("client"))" />
+                        </div>
+                    </div>
+
+                    <!-- Avoir toggle -->
+                    @if (_isCredit || !string.IsNullOrEmpty(_originalDocRef))
+                    {
+                        <div class="inv-avoir-bar">
+                            <span class="badge-avoir">AVOIR</span>
+                            <FieldInput Label="Réf. document d'origine" Color="@GetColor("originalDocRef")"
+                                        IsActive="@(_activeField == "originalDocRef")"
+                                        Mono="true"
+                                        @bind-Value="_originalDocRef"
+                                        OnActivate="@(() => Activate("originalDocRef"))" />
+                        </div>
+                    }
+
+                    <!-- Montants globaux -->
+                    <div class="inv-amounts-row">
+                        @if (!string.IsNullOrEmpty(_grossAmount))
+                        {
+                            <div class="inv-amount-box">
+                                <span class="inv-amount-label">Brut HT</span>
+                                <input type="text"
+                                       class="inv-amount-input mono @(_activeField == "grossAmount" ? "field-active" : string.Empty)"
+                                       style="@(_activeField == "grossAmount" ? $"box-shadow:0 0 0 2px {GetColor("grossAmount")}66" : string.Empty)"
+                                       value="@_grossAmount"
+                                       @oninput="@(e => { _grossAmount = e.Value?.ToString() ?? string.Empty; })"
+                                       @onfocus="@(() => Activate("grossAmount"))" />
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(_discountAmount))
+                        {
+                            <div class="inv-amount-box">
+                                <span class="inv-amount-label">Remise</span>
+                                <input type="text"
+                                       class="inv-amount-input mono @(_activeField == "discountAmount" ? "field-active" : string.Empty)"
+                                       style="@(_activeField == "discountAmount" ? $"box-shadow:0 0 0 2px {GetColor("discountAmount")}66" : string.Empty)"
+                                       value="@_discountAmount"
+                                       @oninput="@(e => { _discountAmount = e.Value?.ToString() ?? string.Empty; })"
+                                       @onfocus="@(() => Activate("discountAmount"))" />
+                            </div>
+                        }
+                        <div class="inv-amount-box">
+                            <span class="inv-amount-label">Montant HT</span>
+                            <input type="text"
+                                   class="inv-amount-input mono @(_activeField == "amountHT" ? "field-active" : string.Empty)"
+                                   style="@(_activeField == "amountHT" ? $"box-shadow:0 0 0 2px {GetColor("amountHT")}66" : string.Empty)"
+                                   value="@_amountHT"
+                                   @oninput="@(e => { _amountHT = e.Value?.ToString() ?? string.Empty; })"
+                                   @onfocus="@(() => Activate("amountHT"))" />
+                        </div>
+                        <div class="inv-amount-box">
+                            <span class="inv-amount-label">TVA</span>
+                            <input type="text"
+                                   class="inv-amount-input mono @(_activeField == "tva" ? "field-active" : string.Empty)"
+                                   style="@(_activeField == "tva" ? $"box-shadow:0 0 0 2px {GetColor("tva")}66" : string.Empty)"
+                                   value="@_tva"
+                                   @oninput="@(e => { _tva = e.Value?.ToString() ?? string.Empty; })"
+                                   @onfocus="@(() => Activate("tva"))" />
+                        </div>
+                        @if (!string.IsNullOrEmpty(_taxesAmount))
+                        {
+                            <div class="inv-amount-box">
+                                <span class="inv-amount-label">Taxes</span>
+                                <input type="text"
+                                       class="inv-amount-input mono @(_activeField == "taxesAmount" ? "field-active" : string.Empty)"
+                                       style="@(_activeField == "taxesAmount" ? $"box-shadow:0 0 0 2px {GetColor("taxesAmount")}66" : string.Empty)"
+                                       value="@_taxesAmount"
+                                       @oninput="@(e => { _taxesAmount = e.Value?.ToString() ?? string.Empty; })"
+                                       @onfocus="@(() => Activate("taxesAmount"))" />
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(_fees))
+                        {
+                            <div class="inv-amount-box">
+                                <span class="inv-amount-label">Frais</span>
+                                <input type="text"
+                                       class="inv-amount-input mono @(_activeField == "fees" ? "field-active" : string.Empty)"
+                                       style="@(_activeField == "fees" ? $"box-shadow:0 0 0 2px {GetColor("fees")}66" : string.Empty)"
+                                       value="@_fees"
+                                       @oninput="@(e => { _fees = e.Value?.ToString() ?? string.Empty; })"
+                                       @onfocus="@(() => Activate("fees"))" />
+                            </div>
+                        }
+                        <div class="inv-amount-box inv-amount-box--ttc">
+                            <span class="inv-amount-label">Total TTC</span>
+                            <input type="text"
+                                   class="inv-amount-input mono @(_activeField == "amountTTC" ? "field-active" : string.Empty)"
+                                   style="@(_activeField == "amountTTC" ? $"box-shadow:0 0 0 2px {GetColor("amountTTC")}66" : string.Empty)"
+                                   value="@_amountTTC"
+                                   @oninput="@(e => { _amountTTC = e.Value?.ToString() ?? string.Empty; })"
+                                   @onfocus="@(() => Activate("amountTTC"))" />
+                        </div>
+                        <div class="inv-amount-box">
+                            <span class="inv-amount-label">Devise</span>
+                            <input type="text" class="inv-amount-input mono" value="@Invoice.Currency" readonly />
+                        </div>
+                        @if (!string.IsNullOrEmpty(_exchangeRate))
+                        {
+                            <div class="inv-amount-box">
+                                <span class="inv-amount-label">Taux change</span>
+                                <input type="text"
+                                       class="inv-amount-input mono @(_activeField == "exchangeRate" ? "field-active" : string.Empty)"
+                                       style="@(_activeField == "exchangeRate" ? $"box-shadow:0 0 0 2px {GetColor("exchangeRate")}66" : string.Empty)"
+                                       value="@_exchangeRate"
+                                       @oninput="@(e => { _exchangeRate = e.Value?.ToString() ?? string.Empty; })"
+                                       @onfocus="@(() => Activate("exchangeRate"))" />
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <hr class="divider" />
+
+                <!-- ══════════════════════════════════════════
+                     SECTION 2 : LIGNES DE DÉTAIL
+                     ══════════════════════════════════════════ -->
+                <div class="inv-lines-section">
+                    <div class="inv-lines-header">
+                        <span class="group-title">Lignes article (@_lineItems.Count)</span>
+                        <button class="btn-add-line" @onclick="AddLine">+ Ajouter une ligne</button>
+                    </div>
+
+                    <div class="inv-lines-wrap">
+                        <table class="inv-lines-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-desc">Description</th>
+                                    <th class="col-num">Qté</th>
+                                    <th class="col-num">P.U. HT</th>
+                                    <th class="col-num">HT</th>
+                                    <th class="col-num">TVA %</th>
+                                    <th class="col-num">TVA</th>
+                                    <th class="col-num">TTC</th>
+                                    <th class="col-action"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var (line, idx) in _lineItems.Select((l, i) => (l, i)))
+                                {
+                                    <tr class="inv-line-row @(idx % 2 != 0 ? "inv-line-alt" : string.Empty)">
+                                        <td>
+                                            <input type="text" class="line-input line-input--desc"
+                                                   value="@line.Description"
+                                                   placeholder="Description…"
+                                                   @oninput="e => line.Description = e.Value?.ToString()" />
+                                        </td>
+                                        <td>
+                                            <input type="text" class="line-input line-input--num mono"
+                                                   value="@line.Quantity"
+                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.Quantity = v; }" />
+                                        </td>
+                                        <td>
+                                            <input type="text" class="line-input line-input--num mono"
+                                                   value="@line.UnitPrice"
+                                                   placeholder="—"
+                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.UnitPrice = v; else line.UnitPrice = null; }" />
+                                        </td>
+                                        <td>
+                                            <input type="text" class="line-input line-input--num mono"
+                                                   value="@line.AmountHT"
+                                                   placeholder="—"
+                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.AmountHT = v; else line.AmountHT = null; }" />
+                                        </td>
+                                        <td>
+                                            <input type="text" class="line-input line-input--num mono"
+                                                   value="@(line.TaxRate.HasValue ? $"{line.TaxRate * 100:0}%" : string.Empty)"
+                                                   placeholder="—"
+                                                   @oninput="@(e => { var s = e.Value?.ToString()?.Replace("%", string.Empty); if (decimal.TryParse(s, out var v)) line.TaxRate = v / 100; else line.TaxRate = null; })" />
+                                        </td>
+                                        <td>
+                                            <input type="text" class="line-input line-input--num mono"
+                                                   value="@line.TaxAmount"
+                                                   placeholder="—"
+                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.TaxAmount = v; else line.TaxAmount = null; }" />
+                                        </td>
+                                        <td>
+                                            <input type="text" class="line-input line-input--num mono"
+                                                   value="@line.AmountTTC"
+                                                   placeholder="—"
+                                                   @oninput="e => { if (decimal.TryParse(e.Value?.ToString(), out var v)) line.AmountTTC = v; else line.AmountTTC = null; }" />
+                                        </td>
+                                        <td>
+                                            <button class="btn-del-line" title="Supprimer" @onclick="() => RemoveLine(idx)">✕</button>
+                                        </td>
+                                    </tr>
+                                }
+                                @if (_lineItems.Count == 0)
+                                {
+                                    <tr>
+                                        <td colspan="8" class="inv-lines-empty">Aucune ligne détectée — cliquez sur "+ Ajouter une ligne"</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <hr class="divider" />
+
+                <!-- ══════════════════════════════════════════
+                     SECTION 3 : SECTIONS COLLAPSIBLES
+                     ══════════════════════════════════════════ -->
+                <!-- Règlement -->
+                <CollapsibleSection Title="💳 Règlement"
+                                    IsOpen="@_sectionReglement"
+                                    OnToggle="@(() => _sectionReglement = !_sectionReglement)">
+                    <div class="inv-toggle-row">
+                        <span class="field-label">Facture payée</span>
+                        <label class="inv-toggle">
+                            <input type="checkbox" @bind="_isPaid" />
+                            <span class="inv-toggle-slider"></span>
+                        </label>
+                    </div>
+                    <FieldInput Label="Mode de règlement" Color="@GetColor("paymentMethod")"
+                                IsActive="@(_activeField == "paymentMethod")"
+                                @bind-Value="_paymentMethod"
+                                OnActivate="@(() => Activate("paymentMethod"))" />
+                    <FieldInput Label="Référence règlement" Color="@GetColor("paymentRef")"
+                                IsActive="@(_activeField == "paymentRef")"
+                                Mono="true"
+                                @bind-Value="_paymentRef"
+                                OnActivate="@(() => Activate("paymentRef"))" />
+                    <FieldInput Label="Montant réglé" Color="@GetColor("paidAmount")"
+                                IsActive="@(_activeField == "paidAmount")"
+                                Mono="true"
+                                @bind-Value="_paidAmount"
+                                OnActivate="@(() => Activate("paidAmount"))" />
+                    <FieldInput Label="Date règlement" Color="@GetColor("paymentDate")"
+                                IsActive="@(_activeField == "paymentDate")"
+                                Mono="true"
+                                @bind-Value="_paymentDate"
+                                OnActivate="@(() => Activate("paymentDate"))" />
+                    <FieldInput Label="Modalités" Color="@GetColor("paymentTerms")"
+                                IsActive="@(_activeField == "paymentTerms")"
+                                @bind-Value="_paymentTerms"
+                                OnActivate="@(() => Activate("paymentTerms"))" />
+                    <div class="inv-two-col">
+                        <FieldInput Label="Taux escompte" Color="@GetColor("discountRate")"
+                                    IsActive="@(_activeField == "discountRate")"
+                                    Mono="true"
+                                    @bind-Value="_discountRate"
+                                    OnActivate="@(() => Activate("discountRate"))" />
+                        <FieldInput Label="Montant escompte" Color="@GetColor("discountAmt")"
+                                    IsActive="@(_activeField == "discountAmt")"
+                                    Mono="true"
+                                    @bind-Value="_discountAmt"
+                                    OnActivate="@(() => Activate("discountAmt"))" />
+                    </div>
+                </CollapsibleSection>
+
+                <!-- Retenues -->
+                <CollapsibleSection Title="✂️ Retenues"
+                                    IsOpen="@_sectionRetenues"
+                                    OnToggle="@(() => _sectionRetenues = !_sectionRetenues)">
+                    <div class="inv-two-col">
+                        <FieldInput Label="Tx retenue garantie" Mono="true" @bind-Value="_retenueGarantieRate" />
+                        <FieldInput Label="Mt retenue garantie" Mono="true" @bind-Value="_retenueGarantieAmt" />
+                    </div>
+                    <div class="inv-two-col">
+                        <FieldInput Label="Tx retenue TVA" Mono="true" @bind-Value="_retenueTvaRate" />
+                        <FieldInput Label="Mt retenue TVA" Mono="true" @bind-Value="_retenueTvaAmt" />
+                    </div>
+                    <div class="inv-two-col">
+                        <FieldInput Label="Tx retenue Taxes" Mono="true" @bind-Value="_retenueTaxesRate" />
+                        <FieldInput Label="Mt retenue Taxes" Mono="true" @bind-Value="_retenueTaxesAmt" />
+                    </div>
+                    <div class="inv-two-col">
+                        <FieldInput Label="Tx retenue TTC" Mono="true" @bind-Value="_retenueTTCRate" />
+                        <FieldInput Label="Mt retenue TTC" Mono="true" @bind-Value="_retenueTTCAmt" />
+                    </div>
+                </CollapsibleSection>
+
+                <!-- Échéancier -->
+                <CollapsibleSection Title="📅 Échéancier"
+                                    IsOpen="@_sectionEcheancier"
+                                    OnToggle="@(() => _sectionEcheancier = !_sectionEcheancier)">
+                    <div class="inv-toggle-row">
+                        <span class="field-label">Échéancier actif</span>
+                        <label class="inv-toggle">
+                            <input type="checkbox" @bind="_hasSchedule" />
+                            <span class="inv-toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="inv-two-col">
+                        <FieldInput Label="Délai règlement" Mono="true" @bind-Value="_paymentDelay" />
+                        <FieldInput Label="Mt échéance" Mono="true" @bind-Value="_scheduleAmount" />
+                    </div>
+                    <div class="inv-two-col">
+                        <FieldInput Label="Acompte" Mono="true" @bind-Value="_depositAmount" />
+                        <FieldInput Label="Date acompte" Mono="true" @bind-Value="_depositDate" />
+                    </div>
+                    <FieldInput Label="Taux intérêt" Mono="true" @bind-Value="_interestRate" />
+                </CollapsibleSection>
+
+                <!-- Statut -->
+                <CollapsibleSection Title="🏷️ Statut & Catégorie"
+                                    IsOpen="@_sectionStatut"
+                                    OnToggle="@(() => _sectionStatut = !_sectionStatut)">
+                    <div class="inv-two-col">
+                        <FieldInput Label="Statut facture" Color="@GetColor("invoiceStatus")"
+                                    IsActive="@(_activeField == "invoiceStatus")"
+                                    @bind-Value="_invoiceStatus"
+                                    OnActivate="@(() => Activate("invoiceStatus"))" />
+                        <FieldInput Label="Motif statut" Color="@GetColor("statusReason")"
+                                    IsActive="@(_activeField == "statusReason")"
+                                    @bind-Value="_statusReason"
+                                    OnActivate="@(() => Activate("statusReason"))" />
+                    </div>
+                    <FieldInput Label="Catégorie facture" Color="@GetColor("invoiceCategory")"
+                                IsActive="@(_activeField == "invoiceCategory")"
+                                @bind-Value="_invoiceCategory"
+                                OnActivate="@(() => Activate("invoiceCategory"))" />
+                </CollapsibleSection>
+
+                <!-- Notes -->
+                <CollapsibleSection Title="📝 Notes"
+                                    IsOpen="@_sectionNotes"
+                                    OnToggle="@(() => _sectionNotes = !_sectionNotes)">
+                    <FieldInput Label="Notes" Color="@GetColor("notes")"
+                                IsActive="@(_activeField == "notes")"
+                                Multiline="true"
+                                @bind-Value="_notes"
+                                OnActivate="@(() => Activate("notes"))" />
+                    <FieldInput Label="Notes à imprimer" Color="@GetColor("notesPrint")"
+                                IsActive="@(_activeField == "notesPrint")"
+                                Multiline="true"
+                                @bind-Value="_notesPrint"
+                                OnActivate="@(() => Activate("notesPrint"))" />
+                    <div class="field-item">
+                        <label class="field-label">Notes internes (privées)</label>
+                        <textarea class="field-input" rows="2" @bind="_notesPrivee"></textarea>
+                    </div>
+                </CollapsibleSection>
+
+                <!-- Catégorisation comptable -->
+                <CollapsibleSection Title="📊 Catégorisation comptable"
+                                    IsOpen="@_sectionCompta"
+                                    OnToggle="@(() => _sectionCompta = !_sectionCompta)">
+                    <div class="field-item">
+                        <label class="field-label">Type</label>
+                        <select class="field-input" @bind="_category">
+                            <option value="achat">Achat</option>
+                            <option value="vente">Vente</option>
+                            <option value="charge">Charge</option>
+                        </select>
+                    </div>
+                    <div class="inv-two-col">
+                        <div class="field-item">
+                            <label class="field-label">Compte Débit</label>
+                            <input type="text" class="field-input mono" @bind="_compteDebit" />
+                        </div>
+                        <div class="field-item">
+                            <label class="field-label">Compte Crédit</label>
+                            <input type="text" class="field-input mono" @bind="_compteCredit" />
+                        </div>
+                    </div>
+                </CollapsibleSection>
+
+            </div>
+
+            <!-- Actions -->
+            <div class="viewer-actions">
+                <button class="btn-primary" @onclick="Valider">✓ Valider &amp; Générer écriture</button>
+                <button class="btn-secondary" @onclick="Sauvegarder">💾 Sauvegarder</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public MappedInvoice Invoice { get; set; } = default!;
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    // ── Identification ──
+    string _ref = "", _date = "", _dueDate = "", _receptionDate = "";
+    string _supplier = "", _supplierTaxId = "", _supplierRef = "", _client = "";
+
+    // ── Montants ──
+    string _grossAmount = "", _discountAmount = "";
+    string _amountHT = "", _tva = "", _taxesAmount = "", _fees = "", _amountTTC = "";
+    string _exchangeRate = "";
+
+    // ── Avoir ──
+    bool _isCredit = false;
+    string _originalDocRef = "";
+
+    // ── Règlement ──
+    string _paymentMethod = "", _paymentRef = "";
+    bool _isPaid = false;
+    string _paidAmount = "", _paymentDate = "";
+    string _discountRate = "", _discountAmt = "";
+    string _paymentTerms = "";
+
+    // ── Retenues ──
+    string _retenueGarantieRate = "", _retenueGarantieAmt = "";
+    string _retenueTvaRate = "", _retenueTvaAmt = "";
+    string _retenueTaxesRate = "", _retenueTaxesAmt = "";
+    string _retenueTTCRate = "", _retenueTTCAmt = "";
+
+    // ── Échéancier ──
+    bool _hasSchedule = false;
+    string _scheduleAmount = "", _depositAmount = "", _depositDate = "";
+    string _paymentDelay = "", _interestRate = "";
+
+    // ── Statut ──
+    string _invoiceStatus = "", _statusReason = "", _invoiceCategory = "";
+
+    // ── Notes ──
+    string _notes = "", _notesPrint = "", _notesPrivee = "";
+
+    // ── Compta ──
+    string _category = "achat";
+    string _compteDebit = "6111 - Achats de marchandises";
+    string _compteCredit = "4411 - Fournisseurs";
+
+    // ── Sections collapsibles — état ──
+    bool _sectionReglement = false;
+    bool _sectionRetenues = false;
+    bool _sectionEcheancier = false;
+    bool _sectionStatut = false;
+    bool _sectionNotes = false;
+    bool _sectionCompta = false;
+
+    // ── Lignes de détail ──
+    List<LineItem> _lineItems = new();
+
+    // ── Canvas / highlighting ──
+    string? _activeField;
+    string? _flashField;
+    System.Timers.Timer? _flashTimer;
+
+    bool HasCanvas => !string.IsNullOrEmpty(Invoice.PdfBase64);
+    string CanvasCursor => _activeField != null ? "text" : "default";
+    string ActiveColor => GetColor(_activeField);
+    string ActiveLabel => GetLabel(_activeField);
+    string FlashColor => GetColor(_flashField);
+    string FlashLabel => GetLabel(_flashField);
+
+    string SubtitleText => HasCanvas
+        ? (_activeField != null
+            ? $"● {GetLabel(_activeField)} — clique sur un mot · double-clic pour toute la ligne"
+            : "Clique sur un champ → clique sur les mots dans le PDF")
+        : "Aperçu du document + champs extraits par IA";
+
+    protected override void OnInitialized()
+    {
+        // Identification
+        _ref = Invoice.Ref;
+        _date = Invoice.Date;
+        _dueDate = Invoice.DueDate;
+        _receptionDate = Invoice.ReceptionDate;
+        _supplier = Invoice.Supplier;
+        _supplierTaxId = Invoice.SupplierTaxId;
+        _supplierRef = Invoice.SupplierRef;
+        _client = Invoice.Client;
+
+        // Montants
+        _grossAmount = Invoice.GrossAmount;
+        _discountAmount = Invoice.DiscountAmount;
+        _amountHT = Invoice.AmountHT;
+        _tva = Invoice.Tva;
+        _taxesAmount = Invoice.TaxesAmount;
+        _fees = Invoice.Fees;
+        _amountTTC = Invoice.AmountTTC;
+        _exchangeRate = Invoice.ExchangeRate;
+
+        // Avoir
+        _isCredit = Invoice.IsCredit;
+        _originalDocRef = Invoice.OriginalDocRef;
+
+        // Règlement
+        _paymentMethod = Invoice.PaymentMethod;
+        _paymentRef = Invoice.PaymentRef;
+        _isPaid = Invoice.IsPaid;
+        _paidAmount = Invoice.PaidAmount;
+        _paymentDate = Invoice.PaymentDate;
+        _discountRate = Invoice.DiscountRate;
+        _discountAmt = Invoice.DiscountAmt;
+        _paymentTerms = Invoice.PaymentTerms;
+
+        // Retenues
+        _retenueGarantieRate = Invoice.RetenueGarantieRate;
+        _retenueGarantieAmt = Invoice.RetenueGarantieAmt;
+        _retenueTvaRate = Invoice.RetenueTvaRate;
+        _retenueTvaAmt = Invoice.RetenueTvaAmt;
+        _retenueTaxesRate = Invoice.RetenueTaxesRate;
+        _retenueTaxesAmt = Invoice.RetenueTaxesAmt;
+        _retenueTTCRate = Invoice.RetenueTTCRate;
+        _retenueTTCAmt = Invoice.RetenueTTCAmt;
+
+        // Échéancier
+        _hasSchedule = Invoice.HasSchedule;
+        _scheduleAmount = Invoice.ScheduleAmount;
+        _depositAmount = Invoice.DepositAmount;
+        _depositDate = Invoice.DepositDate;
+        _paymentDelay = Invoice.PaymentDelay;
+        _interestRate = Invoice.InterestRate;
+
+        // Statut
+        _invoiceStatus = Invoice.InvoiceStatus;
+        _statusReason = Invoice.StatusReason;
+        _invoiceCategory = Invoice.InvoiceCategory;
+
+        // Notes
+        _notes = Invoice.Notes;
+        _notesPrint = Invoice.NotesPrint;
+
+        // Lignes
+        _lineItems = Invoice.LineItems
+            .Select(l => new LineItem
+            {
+                Description = l.Description,
+                Quantity = l.Quantity,
+                UnitPrice = l.UnitPrice,
+                AmountHT = l.AmountHT,
+                TaxRate = l.TaxRate,
+                TaxAmount = l.TaxAmount,
+                AmountTTC = l.AmountTTC,
+            })
+            .ToList();
+
+        // Auto-ouvrir les sections si l'IA a détecté des données
+        if (!string.IsNullOrWhiteSpace(_paymentMethod) || !string.IsNullOrWhiteSpace(_paymentRef)
+            || _isPaid || !string.IsNullOrWhiteSpace(_paidAmount))
+            _sectionReglement = true;
+
+        if (!string.IsNullOrWhiteSpace(_retenueGarantieAmt) || !string.IsNullOrWhiteSpace(_retenueTvaAmt)
+            || !string.IsNullOrWhiteSpace(_retenueTaxesAmt))
+            _sectionRetenues = true;
+
+        if (_hasSchedule || !string.IsNullOrWhiteSpace(_scheduleAmount))
+            _sectionEcheancier = true;
+
+        if (!string.IsNullOrWhiteSpace(_invoiceStatus) || !string.IsNullOrWhiteSpace(_invoiceCategory))
+            _sectionStatut = true;
+
+        if (!string.IsNullOrWhiteSpace(_notes) || !string.IsNullOrWhiteSpace(_notesPrint))
+            _sectionNotes = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && HasCanvas)
+        {
+            var ps = Invoice.PageSizes.FirstOrDefault() ?? new PageSize { Width = 595.28f, Height = 841.89f };
+            var words = Invoice.Words.Where(w => w.Page == 0).ToList();
+
+            await JS.InvokeVoidAsync("invoiceCanvas.init",
+                "pdf-canvas",
+                Invoice.PdfBase64,
+                ps.Width,
+                ps.Height,
+                words);
+        }
+    }
+
+    // ── Canvas events ──
+    async Task OnCanvasMouseMove(MouseEventArgs e)
+    {
+        if (_activeField == null) return;
+        await JS.InvokeVoidAsync("invoiceCanvas.onMouseMove", e.OffsetX, e.OffsetY, GetColor(_activeField));
+    }
+
+    async Task OnCanvasMouseLeave(MouseEventArgs e) =>
+        await JS.InvokeVoidAsync("invoiceCanvas.onMouseLeave");
+
+    async Task OnCanvasClick(MouseEventArgs e)
+    {
+        if (_activeField == null) return;
+        var word = await JS.InvokeAsync<string?>("invoiceCanvas.getWordAt", e.OffsetX, e.OffsetY);
+        if (word == null) return;
+        SetFieldValue(_activeField, word);
+        Flash(_activeField);
+    }
+
+    async Task OnCanvasDblClick(MouseEventArgs e)
+    {
+        if (_activeField == null) return;
+        var line = await JS.InvokeAsync<string?>("invoiceCanvas.getLineAt", e.OffsetX, e.OffsetY);
+        if (line != null) { SetFieldValue(_activeField, line); Flash(_activeField); }
+    }
+
+    // ── Lignes ──
+    void AddLine() => _lineItems.Add(new LineItem { Quantity = 1 });
+    void RemoveLine(int idx) => _lineItems.RemoveAt(idx);
+
+    // ── Activation champ ──
+    void Activate(string field) { _activeField = field; StateHasChanged(); }
+
+    void Flash(string field)
+    {
+        _flashField = field;
+        _flashTimer?.Stop(); _flashTimer?.Dispose();
+        _flashTimer = new System.Timers.Timer(2000) { AutoReset = false };
+        _flashTimer.Elapsed += (_, _) => { _flashField = null; InvokeAsync(StateHasChanged); };
+        _flashTimer.Start();
+        StateHasChanged();
+    }
+
+    string GetFieldValue(string f) => f switch
+    {
+        "ref" => _ref,
+        "date" => _date,
+        "dueDate" => _dueDate,
+        "receptionDate" => _receptionDate,
+        "supplier" => _supplier,
+        "supplierTaxId" => _supplierTaxId,
+        "supplierRef" => _supplierRef,
+        "client" => _client,
+        "grossAmount" => _grossAmount,
+        "discountAmount" => _discountAmount,
+        "amountHT" => _amountHT,
+        "tva" => _tva,
+        "taxesAmount" => _taxesAmount,
+        "fees" => _fees,
+        "amountTTC" => _amountTTC,
+        "exchangeRate" => _exchangeRate,
+        "originalDocRef" => _originalDocRef,
+        "paymentMethod" => _paymentMethod,
+        "paymentRef" => _paymentRef,
+        "paidAmount" => _paidAmount,
+        "paymentDate" => _paymentDate,
+        "paymentTerms" => _paymentTerms,
+        "discountRate" => _discountRate,
+        "discountAmt" => _discountAmt,
+        "invoiceStatus" => _invoiceStatus,
+        "statusReason" => _statusReason,
+        "invoiceCategory" => _invoiceCategory,
+        "notes" => _notes,
+        "notesPrint" => _notesPrint,
+        _ => ""
+    };
+
+    void SetFieldValue(string f, string v)
+    {
+        switch (f)
+        {
+            case "ref": _ref = v; break;
+            case "date": _date = v; break;
+            case "dueDate": _dueDate = v; break;
+            case "receptionDate": _receptionDate = v; break;
+            case "supplier": _supplier = v; break;
+            case "supplierTaxId": _supplierTaxId = v; break;
+            case "supplierRef": _supplierRef = v; break;
+            case "client": _client = v; break;
+            case "grossAmount": _grossAmount = v; break;
+            case "discountAmount": _discountAmount = v; break;
+            case "amountHT": _amountHT = v; break;
+            case "tva": _tva = v; break;
+            case "taxesAmount": _taxesAmount = v; break;
+            case "fees": _fees = v; break;
+            case "amountTTC": _amountTTC = v; break;
+            case "exchangeRate": _exchangeRate = v; break;
+            case "originalDocRef": _originalDocRef = v; break;
+            case "paymentMethod": _paymentMethod = v; break;
+            case "paymentRef": _paymentRef = v; break;
+            case "paidAmount": _paidAmount = v; break;
+            case "paymentDate": _paymentDate = v; break;
+            case "paymentTerms": _paymentTerms = v; break;
+            case "discountRate": _discountRate = v; break;
+            case "discountAmt": _discountAmt = v; break;
+            case "invoiceStatus": _invoiceStatus = v; break;
+            case "statusReason": _statusReason = v; break;
+            case "invoiceCategory": _invoiceCategory = v; break;
+            case "notes": _notes = v; break;
+            case "notesPrint": _notesPrint = v; break;
+        }
+        StateHasChanged();
+    }
+
+    void Valider() { /* TODO */ }
+    void Sauvegarder() { /* TODO */ }
+
+    static string GetLabel(string? f) => f switch
+    {
+        "ref" => "N° Facture",
+        "date" => "Date facture",
+        "dueDate" => "Date échéance",
+        "receptionDate" => "Date réception",
+        "supplier" => "Fournisseur",
+        "supplierTaxId" => "IF Fournisseur",
+        "supplierRef" => "Réf. Fournisseur",
+        "client" => "Client",
+        "grossAmount" => "Montant brut HT",
+        "discountAmount" => "Remise",
+        "amountHT" => "Montant HT",
+        "tva" => "TVA",
+        "taxesAmount" => "Taxes",
+        "fees" => "Frais",
+        "amountTTC" => "Total TTC",
+        "exchangeRate" => "Taux de change",
+        "originalDocRef" => "Réf. doc. origine",
+        "paymentMethod" => "Mode règlement",
+        "paymentRef" => "Réf. règlement",
+        "paidAmount" => "Montant réglé",
+        "paymentDate" => "Date règlement",
+        "paymentTerms" => "Modalités",
+        "discountRate" => "Taux escompte",
+        "discountAmt" => "Montant escompte",
+        "invoiceStatus" => "Statut",
+        "statusReason" => "Motif statut",
+        "invoiceCategory" => "Catégorie",
+        "notes" => "Notes",
+        "notesPrint" => "Notes à imprimer",
+        _ => f ?? ""
+    };
+
+    static string GetColor(string? f) => f switch
+    {
+        "ref" => "#fde047",
+        "date" => "#d8b4fe",
+        "dueDate" => "#c4b5fd",
+        "receptionDate" => "#a78bfa",
+        "supplier" => "#93c5fd",
+        "supplierTaxId" => "#7dd3fc",
+        "supplierRef" => "#67e8f9",
+        "client" => "#86efac",
+        "grossAmount" => "#fb923c",
+        "discountAmount" => "#f97316",
+        "amountHT" => "#fdba74",
+        "tva" => "#f9a8d4",
+        "taxesAmount" => "#f472b6",
+        "fees" => "#e879f9",
+        "amountTTC" => "#fca5a5",
+        "exchangeRate" => "#fcd34d",
+        "originalDocRef" => "#fda4af",
+        "paymentMethod" => "#6ee7b7",
+        "paymentRef" => "#a5f3fc",
+        "paidAmount" => "#4ade80",
+        "paymentDate" => "#86efac",
+        "paymentTerms" => "#34d399",
+        "discountRate" => "#fde68a",
+        "discountAmt" => "#fcd34d",
+        "invoiceStatus" => "#c084fc",
+        "statusReason" => "#a855f7",
+        "invoiceCategory" => "#818cf8",
+        "notes" => "#d1d5db",
+        "notesPrint" => "#9ca3af",
+        _ => "#94a3b8"
+    };
+}

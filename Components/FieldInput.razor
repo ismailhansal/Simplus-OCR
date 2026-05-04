@@ -1,0 +1,49 @@
+@* FieldInput.razor — champ éditable avec dot coloré *@
+
+<div class="field-item">
+    <div class="field-label-row">
+        <span class="field-dot" style="background: @Color"></span>
+        <label class="field-label">@Label</label>
+        @if (IsActive)
+        {
+            <span class="field-hint" style="color: @Color">← clique sur le PDF</span>
+        }
+    </div>
+
+    @if (Multiline)
+    {
+        <textarea class="field-input @MonoClass @ActiveClass"
+                  style="@BoxShadow"
+                  rows="3"
+                  value="@Value"
+                  @oninput="e => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"
+                  @onfocus="() => OnActivate.InvokeAsync()"></textarea>
+    }
+    else
+    {
+        <div class="field-input-wrap">
+            <input type="text"
+                   class="field-input @MonoClass @ActiveClass"
+                   style="@BoxShadow"
+                   value="@Value"
+                   @oninput="e => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"
+                   @onfocus="() => OnActivate.InvokeAsync()" />
+            <span class="field-edit-icon">✎</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string Color { get; set; } = "#94a3b8";
+    [Parameter] public bool IsActive { get; set; }
+    [Parameter] public bool Mono { get; set; }
+    [Parameter] public bool Multiline { get; set; }
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public EventCallback OnActivate { get; set; }
+
+    string MonoClass => Mono ? "mono" : "";
+    string ActiveClass => IsActive ? "field-active" : "";
+    string BoxShadow => IsActive ? $"box-shadow: 0 0 0 2px {Color}66" : "";
+}

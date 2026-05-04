@@ -1,0 +1,227 @@
+@page "/factures"
+@rendermode InteractiveServer
+@using BlazorApp1.Services
+@using Microsoft.AspNetCore.Components.Forms
+@inject InvoiceService InvoiceService
+@inject IJSRuntime JS
+
+
+<div class="fac-page">
+
+    @if (_view == View.Viewer && _selectedInvoice != null)
+    {
+        <InvoiceViewer Invoice="_selectedInvoice" OnBack="GoBackToList" />
+    }
+    else if (_view == View.Processing)
+    {
+        <div class="fac-header">
+            <div>
+                <h1>Factures</h1>
+                <p>Import, extraction IA et validation des factures</p>
+            </div>
+        </div>
+        <ProcessingPipeline FileNames="_processingNames" OnComplete="OnProcessingComplete" />
+    }
+    else
+    {
+        <div class="fac-header">
+            <div>
+                <h1>Factures</h1>
+                <p>Import, extraction IA et validation des factures</p>
+            </div>
+        </div>
+
+        @if (_error != null)
+        {
+            <div class="alert-error">⚠️ @_error</div>
+        }
+
+        <div class="dropzone @(_isDragging ? "dragging" : "")"
+             @ondragenter="() => _isDragging = true"
+             @ondragleave="() => _isDragging = false"
+             @ondragover:preventDefault="true"
+             @ondrop:preventDefault="true"
+             @onclick="TriggerFileInput"
+             style="cursor:pointer">
+            <span class="dropzone-icon">📄</span>
+            <span class="dropzone-text">
+                Glisse tes factures ici<br />
+                <small>ou clique pour choisir des fichiers PDF</small>
+            </span>
+        </div>
+        <InputFile id="fileInput" OnChange="OnFilesSelected"
+                   multiple accept=".pdf" style="display:none" />
+
+        <div class="toolbar">
+            <div class="search-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text"
+                       placeholder="Rechercher par réf., fournisseur ou client..."
+                       @bind="_search"
+                       @bind:event="oninput"
+                       class="search-input" />
+            </div>
+            <button class="btn-secondary">⚙ Filtres</button>
+        </div>
+
+        <div class="glass-card table-wrap">
+            <table class="fac-table">
+                <thead>
+                    <tr>
+                        <th>Réf.</th>
+                        <th>Fournisseur</th>
+                        <th>Client</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th class="text-right">Montant HT</th>
+                        <th class="text-right">TVA</th>
+                        <th class="text-right">Montant TTC</th>
+                        <th class="text-center">Catégorie</th>
+                        <th class="text-center">Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var inv in Filtered)
+                    {
+                        <tr @onclick="() => OpenViewer(inv)" class="table-row-hover">
+                            <td class="mono fw-medium">@inv.Ref</td>
+                            <td>@inv.Supplier</td>
+                            <td>@inv.Client</td>
+                            <td class="desc-cell" title="@inv.Description">
+                                @(string.IsNullOrEmpty(inv.Description) ? "—" : inv.Description)
+                            </td>
+                            <td class="muted mono">@inv.Date</td>
+                            <td class="mono text-right">@inv.AmountHT</td>
+                            <td class="mono text-right">@inv.Tva</td>
+                            <td class="mono text-right fw-semibold">@inv.AmountTTC</td>
+                            <td class="text-center">
+                                <span class="badge badge-@inv.Category">@inv.Category</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge badge-@inv.Status">@StatusLabel(inv.Status)</span>
+                            </td>
+                            <td class="text-center">
+                                <button class="btn-icon" title="Voir détails"
+                                        @onclick="() => OpenViewer(inv)"
+                                        @onclick:stopPropagation="true">👁</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="table-footer">@Filtered.Count() facture(s) trouvée(s)</div>
+        </div>
+    }
+</div>
+
+@code {
+    enum View { List, Processing, Viewer }
+
+    View            _view            = View.List;
+    MappedInvoice?  _selectedInvoice;
+    string          _search          = "";
+    bool            _isDragging      = false;
+    string?         _error;
+    List<string>    _processingNames = new();
+    IReadOnlyList<IBrowserFile>? _pendingFiles;
+    Task<List<ApiResult>>?       _apiTask;
+
+    List<MappedInvoice> _invoices = new()
+    {
+        new() { Ref="FAC-2026-0247", Supplier="Atlas Fournitures",  Client="Mon Entreprise", Date="03/03/2026", AmountHT="10 416,67 MAD", Tva="2 083,33 MAD", AmountTTC="12 500,00 MAD", Status="extraite",   Category="achat",  Description="Fournitures de bureau",      Confidence="high"   },
+        new() { Ref="FAC-2026-0246", Supplier="Maroc Telecom",      Client="Mon Entreprise", Date="02/03/2026", AmountHT="2 666,67 MAD",  Tva="533,33 MAD",   AmountTTC="3 200,00 MAD",  Status="validée",    Category="charge", Description="Abonnement téléphonique",    Confidence="high"   },
+        new() { Ref="FAC-2026-0245", Supplier="ONCF Transport",     Client="Mon Entreprise", Date="01/03/2026", AmountHT="7 291,67 MAD",  Tva="1 458,33 MAD", AmountTTC="8 750,00 MAD",  Status="validée",    Category="charge", Description="Transport marchandises",      Confidence="medium" },
+        new() { Ref="FAC-2026-0244", Supplier="Office Supplies SA", Client="Mon Entreprise", Date="28/02/2026", AmountHT="1 208,33 MAD",  Tva="241,67 MAD",   AmountTTC="1 450,00 MAD",  Status="anomalie",   Category="achat",  Description="Matériel informatique",      Confidence="low"    },
+        new() { Ref="FAC-2026-0243", Supplier="Casablanca IT",      Client="Mon Entreprise", Date="27/02/2026", AmountHT="20 833,33 MAD", Tva="4 166,67 MAD", AmountTTC="25 000,00 MAD", Status="en_attente", Category="achat",  Description="Développement logiciel ERP", Confidence="high"   },
+    };
+
+    IEnumerable<MappedInvoice> Filtered => _invoices.Where(i =>
+        string.IsNullOrWhiteSpace(_search) ||
+        i.Ref.Contains(_search,      StringComparison.OrdinalIgnoreCase) ||
+        i.Supplier.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+        i.Client.Contains(_search,   StringComparison.OrdinalIgnoreCase));
+
+    static string StatusLabel(string s) => s switch
+    {
+        "extraite"   => "Extraite",
+        "validée"    => "Validée",
+        "anomalie"   => "Anomalie",
+        "en_attente" => "En attente",
+        _ => s
+    };
+
+    void OpenViewer(MappedInvoice inv)
+    {
+        _selectedInvoice = inv;
+        _view = View.Viewer;
+    }
+
+    void GoBackToList()
+    {
+        _view = View.List;
+        _selectedInvoice = null;
+    }
+
+    async Task TriggerFileInput()
+    {
+        await JS.InvokeVoidAsync("blazorHelpers.clickElement", "fileInput");
+    }
+
+    async Task OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        var files = e.GetMultipleFiles();
+        if (!files.Any()) return;
+
+        _pendingFiles    = files;
+        _processingNames = files.Select(f => f.Name).ToList();
+        _error           = null;
+
+        // Lance l'appel API en parallèle de l'animation
+        _apiTask = InvoiceService.ExtractBatchAsync(_pendingFiles);
+
+        _view = View.Processing;
+    }
+
+    async Task OnProcessingComplete()
+    {
+        if (_pendingFiles == null || _apiTask == null)
+        {
+            _view = View.List;
+            return;
+        }
+
+        try
+        {
+            var results = await _apiTask;
+
+            var newInvoices = results
+                .Where(r => r.Status == "success")
+                .Select(MappedInvoice.FromApiResult)
+                .ToList();
+
+            if (!newInvoices.Any())
+            {
+                _error = "Aucune facture extraite. Vérifie que Flask et Ollama tournent.";
+                _view  = View.List;
+                return;
+            }
+
+            _invoices.InsertRange(0, newInvoices);
+            _selectedInvoice = newInvoices[0];
+            _view = View.Viewer;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Erreur : {ex.Message}";
+            _view  = View.List;
+        }
+        finally
+        {
+            _pendingFiles = null;
+            _apiTask      = null;
+        }
+
+        StateHasChanged();
+    }
+}

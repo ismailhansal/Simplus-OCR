@@ -1,0 +1,22 @@
+@* CollapsibleSection.razor — section collapsible réutilisable *@
+
+<div class="collapsible-section @(IsOpen ? "collapsible-open" : "")">
+    <button class="collapsible-toggle" @onclick="() => OnToggle.InvokeAsync()">
+        <span class="collapsible-title">@Title</span>
+        <span class="collapsible-chevron">@(IsOpen ? "▲" : "▼")</span>
+    </button>
+
+    @if (IsOpen)
+    {
+        <div class="collapsible-body">
+            @ChildContent
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback OnToggle { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

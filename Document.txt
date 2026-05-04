@@ -1,0 +1,418 @@
+
+CREATE TABLE [dbo].[Documents](
+	[Nature_Transaction] [nvarchar](10) NOT NULL,
+	[Nature_Document] [nvarchar](1) NULL,
+	[No_Document] [nvarchar](20) NOT NULL,
+	[Date_Document] [date] NOT NULL,
+	[Ref_Tiers] [nvarchar](20) NULL,
+	[IF_Tiers] [nvarchar](20) NULL,
+	[Nom_Tiers] [nvarchar](120) NULL,
+	[Gift_Card] [nvarchar](5) NULL,
+	[Gift_Card_No] [nvarchar](30) NULL,
+	[Ref_Exoneration] [nvarchar](20) NULL,
+	[Id_Commercial] [int] NULL,
+	[Id_Partenaire] [int] NULL,
+	[Contact] [nvarchar](120) NULL,
+	[Designation] [nvarchar](250) NULL,
+	[Mt_HT_Brut] [decimal](18, 2) NULL,
+	[Mt_Remise] [decimal](18, 2) NULL,
+	[Mt_HT] [decimal](18, 2) NULL,
+	[Mt_Tva] [decimal](18, 2) NULL,
+	[Mt_Taxes] [decimal](18, 2) NULL,
+	[Mt_TTC] [decimal](18, 2) NULL,
+	[Devise] [nvarchar](10) NULL,
+	[Exchange_Rate] [decimal](9, 4) NULL,
+	[Mt_Frais] [decimal](18, 2) NULL,
+	[Tx_Retenue_Garantie] [decimal](9, 4) NULL,
+	[Mt_Retenue_Garantie] [decimal](18, 2) NULL,
+	[Mt_Retenue_Tva] [decimal](18, 2) NULL,
+	[Mt_Retenue_Taxes] [decimal](18, 2) NULL,
+	[Mt_Retenue_TTC] [decimal](18, 2) NULL,
+	[Tx_Retenue_Tva] [decimal](9, 4) NULL,
+	[Tx_Retenue_Taxes] [decimal](9, 4) NULL,
+	[Tx_Retenue_TTC] [decimal](9, 4) NULL,
+	[Date_Echeance] [date] NULL,
+	[Echeancier] [bit] NULL,
+	[Mt_Echeance] [decimal](18, 2) NULL,
+	[Tx_Interet] [decimal](9, 4) NULL,
+	[Delai_Reglement] [nvarchar](5) NULL,
+	[Date_Reception] [date] NULL,
+	[Date_Envoi] [date] NULL,
+	[Mode_Envoi] [nvarchar](1) NULL,
+	[Id_Adresse_Facturation] [int] NULL,
+	[Mt_Accompte] [decimal](18, 2) NULL,
+	[Date_Accompte] [date] NULL,
+	[Mt_Reglement] [decimal](18, 2) NULL,
+	[Date_Reglement] [datetime] NULL,
+	[Mode_Reglement] [nvarchar](10) NULL,
+	[Ref_Reglement] [nvarchar](30) NULL,
+	[Facture_Payee] [bit] NULL,
+	[Tx_Escompte] [decimal](9, 4) NULL,
+	[Mt_Escompte] [decimal](18, 2) NULL,
+	[Categorie_Facture] [nvarchar](5) NULL,
+	[Lettrage] [nvarchar](3) NULL,
+	[Reconcilie] [bit] NULL,
+	[Mt_Reconcilie] [decimal](18, 2) NULL,
+	[Mt_Simulation] [decimal](18, 2) NULL,
+	[Comptabiliser] [bit] NULL,
+	[Date_Comptabilisation] [datetime] NULL,
+	[Exercice] [int] NULL,
+	[Mois] [int] NULL,
+	[Axe_Analyse] [nvarchar](10) NULL,
+	[Declaration_Tva] [bit] NULL,
+	[Prorata] [decimal](9, 4) NULL,
+	[Mt_Tva_Declare] [decimal](18, 2) NULL,
+	[Facture_Avoir] [bit] NULL,
+	[Ref_Document] [nvarchar](20) NULL,
+	[Action_Request] [bit] NULL,
+	[Approval_Request] [bit] NULL,
+	[Statut_Facture] [nvarchar](1) NULL,
+	[Statut_By] [int] NULL,
+	[Date_Statut] [datetime] NULL,
+	[Motif_Statut] [nvarchar](5) NULL,
+	[Modalites] [nvarchar](250) NULL,
+	[Notes] [nvarchar](250) NULL,
+	[Notes_Prive] [nvarchar](250) NULL,
+	[Notes_Print] [nvarchar](250) NULL,
+	[Document_Export] [bit] NULL,
+	[Document_Import] [bit] NULL,
+	[Document_Genere] [bit] NULL,
+	[Cloture] [bit] NULL,
+	[Is_Deleted] [bit] NULL,
+	[Attachement] [bit] NULL,
+	[Document] [varbinary](max) NULL,
+	[Document_Path] [nvarchar](250) NULL,
+	[Image_Document] [bit] NULL,
+	[Nature_Ligne] [nvarchar](1) NULL,
+	[Update_By] [int] NULL,
+	[Update_Date] [datetime] NULL,
+	[Create_Date] [datetime] NULL,
+	[RowVersion] [timestamp] NULL,
+	[CodeEntreprise] [int] NULL,
+	[Business_Unit] [int] NULL,
+	[Id_Achat] [int] NULL,
+	[Id_Import] [int] NULL,
+	[Id_Modele] [int] NULL,
+	[Id_Tiers] [int] NOT NULL,
+	[Id_Projet] [int] NULL,
+	[Id_Contrat] [int] NULL,
+	[Id_Document] [int] IDENTITY(2,1) NOT NULL,
+	[Intitule]  AS ([No_Document]) PERSISTED NOT NULL,
+	[SortBy_Text]  AS ([No_Document]),
+ CONSTRAINT [PK__Document] PRIMARY KEY CLUSTERED 
+(
+	[Id_Document] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY],
+ CONSTRAINT [IX__Document] UNIQUE NONCLUSTERED 
+(
+	[Nature_Document] ASC,
+	[No_Document] ASC,
+	[CodeEntreprise] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_HT_Brut]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Remise]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_HT]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Tva]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Taxes]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_TTC]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Exchange_Rate]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Frais]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Tx_Retenue_Garantie]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Retenue_Garantie]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Retenue_Tva]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Retenue_Taxes]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Retenue_TTC]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Tx_Retenue_Tva]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Tx_Retenue_Taxes]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Tx_Retenue_TTC]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Echeancier]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Echeance]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Tx_Interet]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Accompte]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Reglement]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Facture_Payee]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Tx_Escompte]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Escompte]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Reconcilie]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Reconcilie]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Simulation]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Comptabiliser]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Declaration_Tva]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Prorata]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Mt_Tva_Declare]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Facture_Avoir]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Action_Request]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Approval_Request]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Document_Export]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Document_Import]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Document_Genere]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Cloture]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Is_Deleted]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Attachement]
+GO
+
+ALTER TABLE [dbo].[Documents] ADD  DEFAULT ((0)) FOR [Image_Document]
+GO
+
+
+CREATE TABLE [dbo].[Document_Details](
+	[Code_Article] [nvarchar](20) NOT NULL,
+	[Designation] [nvarchar](250) NULL,
+	[Prix_Unitaire] [decimal](18, 2) NULL,
+	[Quantite] [decimal](18, 2) NULL,
+	[Unite_Mesure] [nvarchar](10) NULL,
+	[Mt_HT_Brut] [decimal](18, 2) NULL,
+	[Tx_Remise] [decimal](9, 4) NULL,
+	[Code_Remise] [nvarchar](10) NULL,
+	[Forcage_Remise] [bit] NULL,
+	[Mt_Remise] [decimal](18, 2) NULL,
+	[Mt_HT] [decimal](18, 2) NULL,
+	[Tx_Tva] [decimal](9, 4) NULL,
+	[Mt_Tva] [decimal](18, 2) NULL,
+	[Mt_Taxes] [decimal](18, 2) NULL,
+	[Mt_TTC] [decimal](18, 2) NULL,
+	[Exonere_Tva] [bit] NULL,
+	[Exonere_Taxes] [bit] NULL,
+	[Calcul_Prorata] [bit] NULL,
+	[Date_Debut] [datetime] NULL,
+	[Date_Fin] [datetime] NULL,
+	[Nb_Mois] [decimal](18, 2) NULL,
+	[Nb_Jours] [decimal](18, 2) NULL,
+	[PU_Jour_HT] [decimal](18, 2) NULL,
+	[PU_Mensuel_HT] [decimal](18, 2) NULL,
+	[Duree] [decimal](18, 2) NULL,
+	[Assurance] [bit] NULL,
+	[Preparation] [bit] NULL,
+	[Reservation] [bit] NULL,
+	[Reservation_Facture] [bit] NULL,
+	[Id_Livraison] [int] NULL,
+	[Date_Realisation] [date] NULL,
+	[Tx_Realisation] [decimal](9, 4) NULL,
+	[Tx_Facturation] [decimal](9, 4) NULL,
+	[Code_Redevance] [nvarchar](5) NULL,
+	[Axe_Analyse] [nvarchar](10) NULL,
+	[Zone] [nvarchar](20) NULL,
+	[En_Solde] [bit] NULL,
+	[En_Promotion] [bit] NULL,
+	[En_Contre_Marque] [bit] NULL,
+	[Pret] [bit] NULL,
+	[Location] [bit] NULL,
+	[Tenue_Stock] [bit] NULL,
+	[Immobilisation] [bit] NULL,
+	[Prorata] [decimal](9, 4) NULL,
+	[Id_Reception] [int] NULL,
+	[Date_Reception] [date] NULL,
+	[Notes] [nvarchar](120) NULL,
+	[Is_Decoratif] [bit] NULL,
+	[Corps_Facture] [int] NULL,
+	[Nature_Ligne] [nvarchar](1) NULL,
+	[Manuel] [bit] NULL,
+	[Rang] [int] NULL,
+	[Update_By] [int] NULL,
+	[Update_Date] [datetime] NULL,
+	[RowVersion] [timestamp] NULL,
+	[CodeEntreprise] [int] NULL,
+	[Id_Article] [int] NOT NULL,
+	[Id_Commande_Detail] [int] NULL,
+	[Id_Document] [int] NULL,
+	[Id_Document_Detail] [int] IDENTITY(2,1) NOT NULL,
+ CONSTRAINT [PK_Facture_Draft_Details] PRIMARY KEY CLUSTERED 
+(
+	[Id_Document_Detail] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Prix_Unitaire]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Quantite]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Mt_HT_Brut]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Tx_Remise]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Forcage_Remise]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Mt_Remise]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Mt_HT]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Tx_Tva]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Mt_Tva]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Mt_Taxes]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Mt_TTC]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Exonere_Tva]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Exonere_Taxes]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Calcul_Prorata]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Nb_Mois]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Nb_Jours]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [PU_Jour_HT]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [PU_Mensuel_HT]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Duree]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Assurance]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Preparation]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Reservation]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Reservation_Facture]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Tx_Realisation]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Tx_Facturation]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [En_Solde]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [En_Promotion]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [En_Contre_Marque]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Pret]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Location]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Tenue_Stock]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Immobilisation]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Prorata]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Is_Decoratif]
+GO
+
+ALTER TABLE [dbo].[Document_Details] ADD  DEFAULT ((0)) FOR [Manuel]
+GO
+
+ALTER TABLE [dbo].[Document_Details]  WITH CHECK ADD  CONSTRAINT [FK__Document_Details] FOREIGN KEY([Id_Document])
+REFERENCES [dbo].[Documents] ([Id_Document])
+ON DELETE CASCADE
+GO
+
+ALTER TABLE [dbo].[Document_Details] CHECK CONSTRAINT [FK__Document_Details]
+GO
